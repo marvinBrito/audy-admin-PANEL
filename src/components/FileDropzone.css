@@ -1,0 +1,73 @@
+/* ── Ficha "folded corner" compartida por dropzone y ticket ── */
+
+.dropzone,
+.ticket {
+  position: relative;
+  background: var(--panel);
+  clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%);
+}
+
+.dropzone-fold {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 26px 26px 0 0;
+  border-color: var(--panel-raised) transparent transparent transparent;
+  filter: drop-shadow(-1px 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+/* ── Dropzone ────────────────────────────────────────── */
+
+.dropzone {
+  border: 1.5px dashed var(--border-strong);
+  padding: 40px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.dropzone:hover {
+  border-color: var(--text-faint);
+}
+
+.dropzone.is-dragging {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.dropzone-icon {
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.dropzone-title {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.dropzone-subtitle {
+  color: var(--text-dim);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.dropzone-stamp {
+  display: inline-block;
+  margin-top: 20px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  color: var(--text-faint);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  padding: 5px 10px;
+}
+
+.dropzone-error {
+  margin-top: 14px;
+  color: var(--danger);
+  font-size: 12.5px;
+}
