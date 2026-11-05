@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
-import axios from 'axios';
+import { api } from '../lib/supabase.js';
 import FileDropzone from '../components/FileDropzone.jsx';
 import ConfirmModal from '../components/ConfirmModal.jsx';
 import '../pages/CrearCliente.css';
 import './ActualizarDatos.css';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-
-export default function ActualizarDatos({ email, password }) {
+export default function ActualizarDatos() {
   const [clientes, setClientes] = useState([]);
   const [cargandoClientes, setCargandoClientes] = useState(true);
   const [errorClientes, setErrorClientes] = useState('');
@@ -19,12 +17,12 @@ export default function ActualizarDatos({ email, password }) {
   const [resultado, setResultado] = useState(null);
 
   useEffect(() => {
-    axios
-      .post(`${API_URL}/clientes/listar`, { email, password })
+    api
+      .post('/clientes/listar')
       .then((res) => setClientes(res.data.clientes || []))
       .catch(() => setErrorClientes('No se pudo cargar la lista de clientes.'))
       .finally(() => setCargandoClientes(false));
-  }, [email, password]);
+  }, []);
 
   function elegirCliente(cliente) {
     setClienteElegido(cliente);
@@ -50,11 +48,9 @@ export default function ActualizarDatos({ email, password }) {
     const formData = new FormData();
     formData.append('archivo', archivo);
     formData.append('sufijo', clienteElegido.sufijo);
-    formData.append('email', email);
-    formData.append('password', password);
 
-    axios
-      .post(`${API_URL}/clientes/actualizar`, formData)
+    api
+      .post('/clientes/actualizar', formData)
       .then((res) => setResultado({ ok: true, data: res.data }))
       .catch((err) => {
         const mensaje = err.response?.data?.error || 'No se pudo conectar con el servidor';

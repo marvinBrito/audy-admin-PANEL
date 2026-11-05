@@ -37,7 +37,7 @@ const ICONS = {
   'actualizar-datos': IconRefresh,
 };
 
-export default function Sidebar({ active, onSelect }) {
+export default function Sidebar({ active, onSelect, email, onLogout }) {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
@@ -71,7 +71,10 @@ export default function Sidebar({ active, onSelect }) {
 
       <div className="sidebar-footer">
         <div className="eyebrow">Sesión</div>
-        <div className="sidebar-footer-email">Admin maestro</div>
+        <div className="sidebar-footer-email">{email || 'Admin maestro'}</div>
+        <button type="button" className="sidebar-logout focus-ring" onClick={onLogout}>
+          Cerrar sesión
+        </button>
       </div>
     </aside>
   );

@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import axios from 'axios';
+import { api } from '../lib/supabase.js';
 import FileDropzone from '../components/FileDropzone.jsx';
 import './CrearCliente.css';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 // Réplica ligera de la lógica del backend, solo para mostrar una vista previa
 // inmediata. La validación real ocurre en el servidor.
@@ -17,7 +15,7 @@ function previsualizarNombre(nombreArchivo) {
   return { nombreComercial, sufijo };
 }
 
-export default function CrearCliente({ email, password }) {
+export default function CrearCliente() {
   const [archivo, setArchivo] = useState(null);
   const [cargando, setCargando] = useState(false);
   const [resultado, setResultado] = useState(null); // { ok, mensaje, detalle }
@@ -38,11 +36,9 @@ export default function CrearCliente({ email, password }) {
 
     const formData = new FormData();
     formData.append('archivo', archivo);
-    formData.append('email', email);
-    formData.append('password', password);
 
-    axios
-      .post(`${API_URL}/clientes/crear`, formData)
+    api
+      .post('/clientes/crear', formData)
       .then((res) => {
         setResultado({ ok: true, data: res.data });
       })
