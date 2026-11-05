@@ -3,7 +3,13 @@ import Sidebar from './components/Sidebar.jsx';
 import Login from './components/Login.jsx';
 import CrearCliente from './pages/CrearCliente.jsx';
 import ActualizarDatos from './pages/ActualizarDatos.jsx';
-import { api, configuracionCompleta, supabase } from './lib/supabase.js';
+import {
+  api,
+  configuracionCompleta,
+  olvidarTokenApp,
+  supabase,
+  tomarTokenDeLaUrl,
+} from './lib/supabase.js';
 import './App.css';
 
 // Las versiones anteriores de la app abrían el panel con ?email=...&contra=...
@@ -24,20 +30,29 @@ export default function App() {
   // null = todavía verificando, true = autorizado, false = rechazado
   const [autorizado, setAutorizado] = useState(null);
   const [emailAdmin, setEmailAdmin] = useState('');
+  // Token que manda la app al abrir el panel (acceso directo, sin login).
+  const [tokenApp, setTokenApp] = useState(null);
 
   useEffect(() => {
     limpiarCredencialesDeUrl();
     if (!configuracionCompleta) return;
 
+    setTokenApp(tomarTokenDeLaUrl());
+    const alVencer = () => setTokenApp(null);
+    window.addEventListener('audy:sesion-vencida', alVencer);
+
     supabase.auth.getSession().then(({ data }) => setSesion(data.session ?? null));
     const { data } = supabase.auth.onAuthStateChange((_evento, nuevaSesion) => {
       setSesion(nuevaSesion ?? null);
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      data.subscription.unsubscribe();
+      window.removeEventListener('audy:sesion-vencida', alVencer);
+    };
   }, []);
 
   // Cada vez que cambia la cuenta, el backend confirma que es el admin maestro.
-  const usuarioId = sesion?.user?.id;
+  const usuarioId = tokenApp ? `app:${tokenApp.slice(-16)}` : sesion?.user?.id;
   useEffect(() => {
     if (!usuarioId) {
       setAutorizado(null);
@@ -54,6 +69,8 @@ export default function App() {
   }, [usuarioId]);
 
   async function cerrarSesion() {
+    olvidarTokenApp();
+    setTokenApp(null);
     await supabase.auth.signOut();
     setEmailAdmin('');
   }
@@ -68,7 +85,9 @@ export default function App() {
     );
   }
 
-  if (sesion === undefined || (sesion && autorizado === null)) {
+  const conAcceso = Boolean(tokenApp || sesion);
+
+  if (sesion === undefined || (conAcceso && autorizado === null)) {
     return (
       <div className="acceso-bloqueado">
         <div className="eyebrow">Verificando</div>
@@ -77,7 +96,7 @@ export default function App() {
     );
   }
 
-  if (!sesion) {
+  if (!conAcceso) {
     return <Login />;
   }
 
