@@ -142,6 +142,10 @@ export default function ActualizarDatos() {
                 {resultado.data.productos.insertados} productos insertados
                 {resultado.data.productos.fallidos.length > 0 &&
                   ` · ${resultado.data.productos.fallidos.length} fallidos`}
+                {resultado.data.productos.cantidades?.actualizados > 0 &&
+                  ` · ${resultado.data.productos.cantidades.actualizados} cantidades cargadas`}
+                {resultado.data.productos.cantidades?.aviso &&
+                  ` · ⚠ ${resultado.data.productos.cantidades.aviso}`}
               </div>
               {resultado.data.productos.fallidos.length > 0 && (
                 <ul className="result-fails">
