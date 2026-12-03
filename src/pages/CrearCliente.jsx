@@ -131,6 +131,9 @@ export default function CrearCliente() {
                 {resultado.data.productos.cantidades?.aviso &&
                   ` · ⚠ ${resultado.data.productos.cantidades.aviso}`}
               </div>
+              {resultado.data.aviso && (
+                <div className="result-line">⚠ {resultado.data.aviso}</div>
+              )}
               {resultado.data.productos.fallidos.length > 0 && (
                 <ul className="result-fails">
                   {resultado.data.productos.fallidos.slice(0, 8).map((f, i) => (
